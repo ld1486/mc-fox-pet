@@ -94,7 +94,10 @@ function registerProtocol() {
 }
 
 function wireConsole(win, tag) {
-  win.webContents.on('console-message', (_e, level, message, line, source) => {
+  win.webContents.on('console-message', (event, ...legacy) => {
+    const message = event?.message ?? legacy[1];
+    const line = event?.lineNumber ?? legacy[2];
+    const source = event?.sourceId ?? legacy[3];
     const where = source ? `${source.split('/').pop()}:${line}` : '';
     console.log(`[${tag}] ${message} ${where}`);
   });

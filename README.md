@@ -4,9 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-e8823a)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-4a9eff)](#installers)
-[![Electron](https://img.shields.io/badge/electron-33-9feaf9)](https://www.electronjs.org/)
+[![Electron](https://img.shields.io/badge/electron-45-9feaf9)](https://www.electronjs.org/)
 [![Three.js](https://img.shields.io/badge/three.js-0.170-black)](https://threejs.org/)
-[![Size](https://img.shields.io/badge/installer-88%20MB-e8823a)](#installers)
+[![Size](https://img.shields.io/badge/installer-122%20MB-e8823a)](#installers)
 
 A Minecraft fox that lives on your desktop. It renders your own pixel textures in real time with Three.js, breathes, wags its tail, looks around, yawns, curls up for a nap — and sits next to you while you write, or helps you answer chats.
 
@@ -65,7 +65,7 @@ Dark and Night:
 
 ## Quick start
 
-Node.js 18+.
+Node.js 22.12+ (required by Electron 45 and pnpm 11).
 
 ```bash
 npm install          # or pnpm install
@@ -82,7 +82,7 @@ node node_modules/electron/install.js
 # ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js
 ```
 
-> pnpm 11 skips dependency build scripts, so electron's postinstall may be skipped. Either `pnpm approve-builds` or run the `install.js` command above.
+> pnpm 11 reads build approvals from `pnpm-workspace.yaml`. `electron` is allowed there; if its postinstall is still skipped, run the `install.js` command above.
 
 ## Installers
 
@@ -92,12 +92,12 @@ node node_modules/electron/install.js
 | --- | --- | --- |
 | `狐狸书桌-1.0.0-portable.zip` | 中文 | **Recommended.** Portable, no install: unzip, double-click 安装快捷方式.cmd; installs to `%LOCALAPPDATA%\Programs\狐狸书桌` |
 | `Fox-Desk-1.0.0-portable-en.zip` | English | Same, English build: unzip, double-click `install.cmd`; installs to `%LOCALAPPDATA%\Programs\Fox Desk` |
-| `fox-desk-setup-1.0.0.exe` | 中文 | Classic NSIS installer (~88 MB). **Unsigned** — Windows 11 Smart App Control blocks it |
+| `fox-desk-setup-1.0.0.exe` | 中文 | Classic NSIS installer (~122 MB). **Unsigned** — Windows 11 Smart App Control blocks it |
 | `fox-desk-en-setup-1.0.0.exe` | English | The English variant of the above (Fox Desk) |
 
 Both portable bundles create Desktop + Start Menu shortcuts and register an entry in Settings → Apps; uninstalling removes the program only and keeps your settings in `%APPDATA%\mc-fox-pet`. The default language lives in each bundle's `resources/app/package.json` (`defaultLang`) and can be changed in Settings at any time.
 
-Why the portable bundle is the recommended one: this machine (like many fresh Windows 11 installs) has Smart App Control enabled, so unsigned executables are refused with `An Application Control policy has blocked this file`. The portable bundle keeps the **signed** Electron binary as the launcher and only copies files + creates shortcuts, so no unsigned PE ever runs. The price is size (~269 MB, ~115 MB zipped).
+Why the portable bundle is the recommended one: this machine (like many fresh Windows 11 installs) has Smart App Control enabled, so unsigned executables are refused with `An Application Control policy has blocked this file`. The portable bundle keeps the **signed** Electron binary as the launcher and only copies files + creates shortcuts, so no unsigned PE ever runs. The price is size (~359 MB, ~159 MB zipped).
 
 What the installer script does:
 
@@ -129,6 +129,8 @@ CSC_IDENTITY_AUTO_DISCOVERY=false
 ```
 
 electron-builder also shells out to `pnpm list --prod --json`; if pnpm is not on PATH, add a shim (see `.inspect/bin/pnpm.cmd`).
+
+Security: the app ships Electron 45.8.2 (plus electron-builder 26.18.1 for packaging). `pnpm-workspace.yaml` overrides the transitive build-tool packages `tar`, `cross-spawn`, `semver` and `minimatch` to patched releases; run `pnpm audit` after changing dependencies.
 
 ## Model API
 

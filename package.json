@@ -18,14 +18,9 @@
     "portable:en": "node scripts/make_portable.js en"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^26.18.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.1",
     "three": "^0.170.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "electron"
-    ]
   },
   "build": {
     "appId": "com.foxdesk.mcfoxpet",

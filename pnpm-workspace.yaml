@@ -1,4 +1,15 @@
 packages:
   - .
-onlyBuiltDependencies:
-  - electron
+overrides:
+  # Patched transitive build-tool dependencies. electron-builder 26 pins older
+  # ranges; the same packages are used by electron-builder 27's dependency set.
+  tar: 8.2.0
+  cross-spawn: 7.1.2
+  app-builder-lib>semver: 7.8.6
+  app-builder-lib>minimatch: 11.0.22
+  '@electron/universal>minimatch': 11.0.22
+minimumReleaseAgeExclude:
+  - tar@8.2.0
+allowBuilds:
+  electron: true
+  electron-winstaller: false

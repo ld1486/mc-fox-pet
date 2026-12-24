@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-e8823a)](LICENSE)
 [![Platform](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%2010%20%7C%2011-4a9eff)](#%E5%AE%89%E8%A3%85%E5%8C%85)
-[![Electron](https://img.shields.io/badge/electron-33-9feaf9)](https://www.electronjs.org/)
+[![Electron](https://img.shields.io/badge/electron-45-9feaf9)](https://www.electronjs.org/)
 [![Three.js](https://img.shields.io/badge/three.js-0.170-black)](https://threejs.org/)
 
 一只住在桌面上的 Minecraft 狐狸。它用你自己的像素贴图实时渲染（Three.js）——会呼吸、甩尾巴、东张西望、打哈欠、趴下打盹，陪你写东西，帮你想聊天回复。
@@ -64,7 +64,7 @@
 
 ## 快速开始
 
-需要 Node.js 18+。
+需要 Node.js 22.12+（Electron 45 和 pnpm 11 的要求）。
 
 ```bash
 npm install          # 或 pnpm install
@@ -81,7 +81,7 @@ node node_modules/electron/install.js
 # ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js
 ```
 
-> pnpm 11 默认不执行依赖的构建脚本，`electron` 的 postinstall 会被跳过。出现这种情况时用 `pnpm approve-builds` 允许，或者直接跑上面的 `install.js`。
+> pnpm 11 从 `pnpm-workspace.yaml` 读取构建脚本许可，其中已允许 `electron`；如果它的 postinstall 仍被跳过，直接跑上面的 `install.js`。
 
 ## 安装包
 
@@ -91,12 +91,12 @@ node node_modules/electron/install.js
 | --- | --- | --- |
 | `狐狸书桌-1.0.0-portable.zip` | 中文 | **推荐**。免安装绿色包：解压后双击「安装快捷方式.cmd」，装到 `%LOCALAPPDATA%\Programs\狐狸书桌` |
 | `Fox-Desk-1.0.0-portable-en.zip` | 英文 | 同上，英文版：解压后双击 `install.cmd`，装到 `%LOCALAPPDATA%\Programs\Fox Desk` |
-| `fox-desk-setup-1.0.0.exe` | 中文 | 常规 NSIS 安装包（约 88 MB）。**未签名**，开着智能应用控制会被拦 |
+| `fox-desk-setup-1.0.0.exe` | 中文 | 常规 NSIS 安装包（约 122 MB）。**未签名**，开着智能应用控制会被拦 |
 | `fox-desk-en-setup-1.0.0.exe` | 英文 | 上面那个的英文版（Fox Desk） |
 
 两个绿色包都会建桌面 + 开始菜单快捷方式，并在「设置 → 应用」里登记一个卸载项；卸载只删程序，配置留在 `%APPDATA%\mc-fox-pet`。默认语言写在每个包的 `resources/app/package.json`（`defaultLang`），装完随时能在设置里改。
 
-为什么推荐绿色包：这台机器（以及不少新装的 Win11）开着 Smart App Control，未签名的 exe 会被系统拒绝启动（报 `An Application Control policy has blocked this file`）。绿色包直接用官方签名的 Electron 当启动器，只做「复制文件 + 建快捷方式」，不运行任何未签名程序，因此不会被拦。代价是体积大一些（约 269 MB，压缩后 115 MB）。
+为什么推荐绿色包：这台机器（以及不少新装的 Win11）开着 Smart App Control，未签名的 exe 会被系统拒绝启动（报 `An Application Control policy has blocked this file`）。绿色包直接用官方签名的 Electron 当启动器，只做「复制文件 + 建快捷方式」，不运行任何未签名程序，因此不会被拦。代价是体积大一些（约 359 MB，压缩后 159 MB）。
 
 安装脚本会做这几件事：
 
@@ -128,6 +128,8 @@ CSC_IDENTITY_AUTO_DISCOVERY=false
 ```
 
 electron-builder 还会调用 `pnpm list --prod --json`；pnpm 不在 PATH 上时补一个 shim（见 `.inspect/bin/pnpm.cmd`）。
+
+安全：应用运行时升级到 Electron 45.8.2，打包工具为 electron-builder 26.18.1。`pnpm-workspace.yaml` 把构建工具的传递依赖 `tar`、`cross-spawn`、`semver`、`minimatch` 覆盖到已修复版本；改动依赖后运行 `pnpm audit` 复核。
 
 ## 接入模型
 
