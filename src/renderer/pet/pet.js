@@ -48,6 +48,14 @@ function tlist(key) {
   return t(key).split('|').filter(Boolean);
 }
 
+function normalizeTheme(value) {
+  return value === 'dark' || value === 'night' ? value : 'light';
+}
+
+function applyTheme(value) {
+  document.documentElement.dataset.theme = normalizeTheme(value);
+}
+
 /* Standing, sitting and sleeping poses sit very differently in space (the
  * vanilla sit lifts the head to ~19 model units), so ease the framing between
  * them instead of clipping the ears. */
@@ -763,6 +771,7 @@ async function boot() {
   const data = await petAPI.bootstrap();
   dict = data.dict || {};
   dict.__lang = data.lang || 'zh';
+  applyTheme(data.settings.theme);
   applyDict();
   skins = data.skins;
   soundOn = data.settings.sound !== false;
@@ -794,6 +803,7 @@ async function boot() {
   });
   petAPI.onItem((id) => fox.setItem(id));
   petAPI.onSettings((s) => {
+    applyTheme(s.theme);
     soundOn = s.sound !== false;
     userScale = Number(s.scale) || 1;
     syncSizer(userScale);

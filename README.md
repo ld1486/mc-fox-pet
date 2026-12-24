@@ -49,12 +49,19 @@ A Minecraft fox that lives on your desktop. It renders your own pixel textures i
 - **Replies**: paste a WeChat/QQ conversation, pick who you are talking to (friend, colleague, someone you like, snarky friend, elder relative, customer support) and how many lines, and get lines you can send as they are.
 - **Chat with fox**: just talk to it; it keeps the last 14 messages and answers in character.
 - **English / 简体中文**: switch in Settings → Language (Follow installer / 中文 / English); both windows re-render instantly.
+- **Three themes**: Light is clean pure white; Dark (Fox orange) is sampled from the red fox's coat; Night is a soft navy-black for late sessions. Switch from the title bar or Settings → Appearance — the desk, the fox's bubble and its toolbar all follow instantly.
 - **No window switching**: copy the other person's message in any app, press `Ctrl`+`Shift`+`Space`, and the desk pops up on the replies tab with the clipboard already in the box — copy → hotkey → click a line → paste back. That is the “get a reply without typing into the chat box” flow.
 - `Ctrl`+`Shift`+`W`: open the desk on the writing tab with the clipboard text; `Ctrl`+`Shift`+`F`: hide / show the fox.
 
 | ![the desk](docs/screenshot-panel.png) | ![chatting with the fox](docs/screenshot-chat.png) | ![English UI](docs/screenshot-en.png) |
 | --- | --- | --- |
 | Write | Chat with the fox | English UI |
+
+Dark and Night:
+
+| ![Dark · Fox orange](docs/screenshot-theme-dark.png) | ![Night](docs/screenshot-theme-night.png) |
+| --- | --- |
+| Dark · Fox orange | Night |
 
 ## Quick start
 

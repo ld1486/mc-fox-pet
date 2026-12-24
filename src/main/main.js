@@ -11,6 +11,7 @@ const store = require('./store');
 const ai = require('./ai');
 const i18n = require('./i18n');
 const { SKINS, skinById } = require('./skins');
+const { THEMES, THEME_BG, normalizeTheme } = require('./themes');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const APP_ICON = path.join(ROOT, 'assets', 'icon.ico');
@@ -268,7 +269,7 @@ function createPanelWindow() {
     minHeight: 600,
     frame: false,
     transparent: false,
-    backgroundColor: '#f6efe4',
+    backgroundColor: THEME_BG[normalizeTheme(cfg.theme)],
     title: '狐狸书桌',
     show: false,
     autoHideMenuBar: true,
@@ -518,6 +519,13 @@ function localizedPersonas() {
   return out;
 }
 
+function applyTheme(theme) {
+  const next = normalizeTheme(theme);
+  store.set({ theme: next });
+  if (panelWin && !panelWin.isDestroyed()) panelWin.setBackgroundColor(THEME_BG[next]);
+  broadcast('settings:changed', store.get());
+}
+
 /* ------------------------------------------------------------------ pet menu */
 function showPetMenu() {
   const cfg = store.get();
@@ -534,12 +542,19 @@ function showPetMenu() {
     checked: (cfg.item || 'none') === it.id,
     click: () => applyItem(it.id),
   }));
+  const themeItems = THEMES.map((id) => ({
+    label: t(`menu.theme.${id}`),
+    type: 'radio',
+    checked: normalizeTheme(cfg.theme) === id,
+    click: () => applyTheme(id),
+  }));
   const menu = Menu.buildFromTemplate([
     { label: t('menu.panel'), accelerator: 'CmdOrCtrl+Shift+Space', click: () => openPanel('chat') },
     { label: t('menu.write'), click: () => openPanel('write') },
     { label: t('menu.fox'), click: () => openPanel('fox') },
     { type: 'separator' },
     { label: t('menu.skin'), submenu: skinItems },
+    { label: t('menu.theme'), submenu: themeItems },
     {
       label: t('menu.size'),
       click: () => petWin?.webContents.send('pet:command', 'open-size'),
@@ -623,12 +638,15 @@ function wireIpc() {
   ipcMain.handle('app:bootstrap', () => boot());
 
   ipcMain.handle('settings:set', (_e, patch) => {
-    const next = store.set(patch || {});
-    if ('scale' in (patch || {})) applyScale(next.scale);
-    if ('alwaysOnTop' in (patch || {})) petWin?.setAlwaysOnTop(!!next.alwaysOnTop, 'screen-saver');
-    if ('skin' in (patch || {})) broadcast('skin:changed', skinById(next.skin));
+    const incoming = patch || {};
+    const clean = 'theme' in incoming ? { ...incoming, theme: normalizeTheme(incoming.theme) } : incoming;
+    const next = store.set(clean);
+    if ('theme' in clean && panelWin && !panelWin.isDestroyed()) panelWin.setBackgroundColor(THEME_BG[next.theme]);
+    if ('scale' in clean) applyScale(next.scale);
+    if ('alwaysOnTop' in clean) petWin?.setAlwaysOnTop(!!next.alwaysOnTop, 'screen-saver');
+    if ('skin' in clean) broadcast('skin:changed', skinById(next.skin));
     broadcast('settings:changed', next);
-    if ('language' in (patch || {})) {
+    if ('language' in clean) {
       const fresh = boot();
       broadcast('i18n:changed', { lang: fresh.lang, dict: fresh.dict, skins: fresh.skins, items: fresh.items });
       petWin?.webContents.reload();

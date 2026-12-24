@@ -3,8 +3,10 @@
 const { app } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const { normalizeTheme } = require('./themes');
 
 const DEFAULTS = {
+  theme: 'light',
   skin: 'red',
   scale: 1,
   alwaysOnTop: true,
@@ -61,6 +63,7 @@ function load() {
     saved = {};
   }
   cache = deepMerge(DEFAULTS, saved);
+  cache.theme = normalizeTheme(cache.theme);
   return cache;
 }
 

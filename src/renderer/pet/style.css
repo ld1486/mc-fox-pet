@@ -1,9 +1,112 @@
+/* Appearance themes for the desktop overlays. `light` is white, `dark` is the
+ * red fox's warm orange, `night` is a low-glare midnight blue. */
 :root {
-  --paper: #fffaf0;
-  --ink: #4a3527;
-  --line: #e6c8a3;
-  --accent: #e8823a;
+  color-scheme: light;
+
+  --paper: #ffffff;
+  --paper-soft: #f7f8fa;
+  --ink: #1f2933;
+  --ink-soft: #475467;
+  --line: #e3e7ee;
+  --line-strong: #d3d9e3;
+  --accent: #e27c21;
+  --accent-strong: #b45309;
+  --accent-soft: rgba(226, 124, 33, 0.12);
+  --accent-active: rgba(226, 124, 33, 0.2);
+
+  --bubble-bg: #ffffff;
+  --bubble-soft: #f8f9fb;
+  --bubble-border: #ecd5be;
+  --bubble-ink: #1f2933;
+  --bubble-shadow: rgba(70, 45, 20, 0.16);
+
+  --panel-bg: rgba(255, 255, 255, 0.97);
+  --panel-border: #e1e6ed;
+  --panel-shadow: rgba(15, 23, 42, 0.14);
+  --panel-ink: #1f2933;
+  --panel-icon: #5b6574;
+  --panel-muted: #667085;
+
+  --track: rgba(203, 213, 225, 0.7);
+  --thumb-bg: #ffffff;
+  --toast-bg: rgba(31, 41, 51, 0.9);
+  --toast-ink: #ffffff;
+  --heart: #e2585f;
+  --dot-border: rgba(31, 41, 51, 0.22);
+
   --s: 1;
+}
+
+/* Fox orange: bubble is bright fox orange, panels are its deeper shade. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #cc6920;
+  --paper-soft: #c25e1d;
+  --ink: #2a1006;
+  --ink-soft: #4a1e0b;
+  --line: #ffd29b;
+  --line-strong: #ffe3c0;
+  --accent: #ffc078;
+  --accent-strong: #ffe8c8;
+  --accent-soft: rgba(255, 192, 120, 0.14);
+  --accent-active: rgba(255, 192, 120, 0.24);
+
+  --bubble-bg: #cc6920;
+  --bubble-soft: #c25e1d;
+  --bubble-border: #ffd29b;
+  --bubble-ink: #2a1006;
+  --bubble-shadow: rgba(30, 10, 4, 0.38);
+
+  --panel-bg: rgba(122, 53, 29, 0.97);
+  --panel-border: rgba(255, 205, 150, 0.42);
+  --panel-shadow: rgba(30, 10, 4, 0.45);
+  --panel-ink: #fff8ef;
+  --panel-icon: #ffe3ca;
+  --panel-muted: #ffe3ca;
+
+  --track: rgba(255, 224, 190, 0.28);
+  --thumb-bg: #7a351d;
+  --toast-bg: rgba(42, 16, 6, 0.92);
+  --toast-ink: #fff3e0;
+  --heart: #ffe1dc;
+  --dot-border: rgba(255, 224, 190, 0.4);
+}
+
+/* Midnight: deep blue-black overlays with a quiet fox-orange accent. */
+:root[data-theme="night"] {
+  color-scheme: dark;
+
+  --paper: #111a2e;
+  --paper-soft: #0e1728;
+  --ink: #e2e8f0;
+  --ink-soft: #94a3b8;
+  --line: #2c3e59;
+  --line-strong: #3c506e;
+  --accent: #f0a04b;
+  --accent-strong: #ffb469;
+  --accent-soft: rgba(240, 160, 75, 0.14);
+  --accent-active: rgba(240, 160, 75, 0.24);
+
+  --bubble-bg: #111a2e;
+  --bubble-soft: #0e1728;
+  --bubble-border: #2c3e59;
+  --bubble-ink: #e2e8f0;
+  --bubble-shadow: rgba(0, 0, 0, 0.5);
+
+  --panel-bg: rgba(13, 21, 38, 0.97);
+  --panel-border: rgba(71, 93, 130, 0.72);
+  --panel-shadow: rgba(0, 0, 0, 0.55);
+  --panel-ink: #e2e8f0;
+  --panel-icon: #94a3b8;
+  --panel-muted: #94a3b8;
+
+  --track: #33445f;
+  --thumb-bg: #0d1627;
+  --toast-bg: rgba(34, 49, 79, 0.95);
+  --toast-ink: #f1f5f9;
+  --heart: #fb7185;
+  --dot-border: rgba(203, 213, 225, 0.28);
 }
 
 * { box-sizing: border-box; }
@@ -19,6 +122,12 @@ html, body {
   -webkit-user-select: none;
   font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
   color: var(--ink);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 #stage {
@@ -44,9 +153,10 @@ html, body {
   max-width: 74%;
   padding: calc(7px * var(--s)) calc(12px * var(--s));
   border-radius: calc(13px * var(--s));
-  background: rgba(255, 250, 240, 0.96);
-  border: calc(2px * var(--s)) solid var(--line);
-  box-shadow: 0 calc(6px * var(--s)) calc(18px * var(--s)) rgba(70, 45, 20, 0.16);
+  background: var(--bubble-bg);
+  border: calc(2px * var(--s)) solid var(--bubble-border);
+  box-shadow: 0 calc(6px * var(--s)) calc(18px * var(--s)) var(--bubble-shadow);
+  color: var(--bubble-ink);
   font-size: calc(14px * var(--s));
   line-height: 1.45;
   letter-spacing: 0.2px;
@@ -66,9 +176,9 @@ html, body {
   width: calc(12px * var(--s));
   height: calc(12px * var(--s));
   margin-left: calc(-6px * var(--s));
-  background: rgba(255, 250, 240, 0.96);
-  border-right: calc(2px * var(--s)) solid var(--line);
-  border-bottom: calc(2px * var(--s)) solid var(--line);
+  background: var(--bubble-bg);
+  border-right: calc(2px * var(--s)) solid var(--bubble-border);
+  border-bottom: calc(2px * var(--s)) solid var(--bubble-border);
   transform: rotate(45deg);
 }
 
@@ -77,9 +187,8 @@ html, body {
   transform: translate(-50%, 0) scale(1);
 }
 
-.bubble.soft {
-  background: rgba(255, 246, 230, 0.94);
-}
+.bubble.soft { background: var(--bubble-soft); }
+.bubble.soft::after { background: var(--bubble-soft); }
 
 /* ---------------------------------------------------------------- hearts */
 .hearts {
@@ -92,7 +201,7 @@ html, body {
 .heart {
   position: absolute;
   font-size: calc(16px * var(--s));
-  color: #e2585f;
+  color: var(--heart);
   text-shadow: 0 2px 4px rgba(120, 30, 30, 0.22);
   animation: floatUp 1.15s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
   will-change: transform, opacity;
@@ -114,12 +223,12 @@ html, body {
   gap: calc(2px * var(--s));
   padding: calc(3px * var(--s));
   border-radius: 999px;
-  background: rgba(255, 250, 240, 0.88);
-  border: 1px solid rgba(214, 184, 148, 0.9);
-  box-shadow: 0 4px 14px rgba(70, 45, 20, 0.14);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 4px 14px var(--panel-shadow);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.16s ease, transform 0.16s ease;
+  transition: opacity 0.16s ease, transform 0.16s ease, background-color 0.22s ease, border-color 0.22s ease;
   z-index: 7;
 }
 
@@ -137,12 +246,13 @@ html, body {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #7a5a3f;
+  color: var(--panel-icon);
   cursor: pointer;
   padding: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.bar button:hover { background: rgba(232, 130, 58, 0.16); color: #c05f1f; }
+.bar button:hover { background: var(--accent-soft); color: var(--accent-strong); }
 .bar button:active { transform: scale(0.92); }
 .bar svg { width: calc(15px * var(--s)); height: calc(15px * var(--s)); }
 
@@ -157,12 +267,13 @@ html, body {
   gap: calc(8px * var(--s));
   padding: calc(5px * var(--s)) calc(11px * var(--s));
   border-radius: 999px;
-  background: rgba(255, 250, 240, 0.97);
-  border: 1px solid rgba(214, 184, 148, 0.9);
-  box-shadow: 0 6px 18px rgba(70, 45, 20, 0.16);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 6px 18px var(--panel-shadow);
+  color: var(--panel-ink);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.22s ease, border-color 0.22s ease;
   z-index: 9;
 }
 
@@ -174,13 +285,13 @@ html, body {
 
 .sizer-name {
   font-size: calc(11px * var(--s));
-  color: #7a5a3f;
+  color: var(--panel-muted);
   letter-spacing: 0.5px;
 }
 
 .sizer-value {
   font-size: calc(11px * var(--s));
-  color: var(--ink);
+  color: var(--panel-ink);
   font-variant-numeric: tabular-nums;
   min-width: calc(34px * var(--s));
   text-align: right;
@@ -199,7 +310,7 @@ html, body {
 .sizer input[type='range']::-webkit-slider-runnable-track {
   height: calc(4px * var(--s));
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent) var(--fill, 50%), rgba(214, 184, 148, 0.55) var(--fill, 50%));
+  background: linear-gradient(90deg, var(--accent) var(--fill, 50%), var(--track) var(--fill, 50%));
 }
 
 .sizer input[type='range']::-webkit-slider-thumb {
@@ -209,9 +320,9 @@ html, body {
   height: calc(14px * var(--s));
   margin-top: calc(-5px * var(--s));
   border-radius: 50%;
-  background: #fffaf0;
+  background: var(--thumb-bg);
   border: calc(2px * var(--s)) solid var(--accent);
-  box-shadow: 0 2px 6px rgba(70, 45, 20, 0.25);
+  box-shadow: 0 2px 6px var(--panel-shadow);
 }
 
 /* --------------------------------------------------------------- viewer */
@@ -239,7 +350,7 @@ html, body {
   align-items: center;
   gap: calc(6px * var(--s));
   font-size: calc(10px * var(--s));
-  color: #7a5a3f;
+  color: var(--panel-muted);
 }
 
 .viewer-row > span:first-child {
@@ -267,12 +378,13 @@ html, body {
   gap: calc(4px * var(--s));
   padding: calc(4px * var(--s));
   border-radius: calc(10px * var(--s));
-  background: rgba(255, 250, 240, 0.96);
-  border: 1px solid rgba(214, 184, 148, 0.9);
-  box-shadow: 0 6px 18px rgba(70, 45, 20, 0.16);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 6px 18px var(--panel-shadow);
+  color: var(--panel-ink);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.22s ease, border-color 0.22s ease;
   z-index: 8;
 }
 
@@ -292,17 +404,19 @@ html, body {
   align-items: center;
   gap: calc(4px * var(--s));
   font-size: calc(11px * var(--s));
-  color: var(--ink);
+  color: var(--panel-ink);
   white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.skins button:hover { background: rgba(232, 130, 58, 0.14); }
-.skins button.active { background: rgba(232, 130, 58, 0.22); }
+.skins button:hover { background: var(--accent-soft); }
+.skins button.active { background: var(--accent-active); color: var(--accent-strong); font-weight: 600; }
+
 .skins .dot {
   width: calc(9px * var(--s));
   height: calc(9px * var(--s));
   border-radius: 50%;
-  border: 1px solid rgba(90, 60, 40, 0.25);
+  border: 1px solid var(--dot-border);
 }
 
 /* ---------------------------------------------------------------- toast */
@@ -313,8 +427,8 @@ html, body {
   transform: translate(-50%, 8px);
   padding: calc(5px * var(--s)) calc(10px * var(--s));
   border-radius: 999px;
-  background: rgba(74, 53, 39, 0.82);
-  color: #fff6e8;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
   font-size: calc(11px * var(--s));
   opacity: 0;
   pointer-events: none;
@@ -323,3 +437,10 @@ html, body {
 }
 
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

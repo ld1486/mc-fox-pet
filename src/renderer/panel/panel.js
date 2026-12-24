@@ -20,6 +20,10 @@ function applyI18n() {
     const s = dict[el.dataset.i18nTitle];
     if (s !== undefined) el.title = s;
   }
+  for (const el of document.querySelectorAll('[data-i18n-label]')) {
+    const s = dict[el.dataset.i18nLabel];
+    if (s !== undefined) el.setAttribute('aria-label', s);
+  }
   document.documentElement.lang = dict.__lang === 'en' ? 'en' : 'zh-CN';
 }
 
@@ -40,10 +44,53 @@ const ACTIONS = [
 let settings = {};
 let activeRequest = null;
 let lastReplies = [];
+let currentTheme = 'light';
+let settingsDirty = false;
+
+/* ------------------------------------------------------------------ themes */
+const THEMES = ['light', 'dark', 'night'];
+function normalizeTheme(value) {
+  return THEMES.includes(value) ? value : 'light';
+}
+
+function applyTheme(value) {
+  const theme = normalizeTheme(value);
+  currentTheme = theme;
+  document.documentElement.dataset.theme = theme;
+  for (const el of document.querySelectorAll('[data-theme-set]')) {
+    const on = el.dataset.themeSet === theme;
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-pressed', String(on));
+  }
+  const note = $('#theme-desc');
+  if (note && dict[`theme.${theme}Desc`]) note.textContent = t(`theme.${theme}Desc`);
+}
+
+async function setTheme(value) {
+  const next = normalizeTheme(value);
+  if (next === currentTheme) return;
+  applyTheme(next);
+  settings = { ...settings, theme: next };
+  try {
+    const saved = await deskAPI.settings({ theme: next });
+    settings = { ...settings, ...saved };
+  } catch (err) {
+    console.error('[theme] save failed', err);
+  }
+}
+
+document.querySelectorAll('[data-theme-set]').forEach((btn) => {
+  btn.addEventListener('click', () => setTheme(btn.dataset.themeSet));
+});
 
 /* ------------------------------------------------------------------ tabs */
 function showTab(name) {
-  document.querySelectorAll('.nav').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.nav').forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === name));
 }
 
@@ -277,10 +324,26 @@ function fillSettings(s) {
     $('#persona').value = s.chatPersona || '朋友';
     $('#persona-default').value = s.chatPersona || '朋友';
   }
+  $('#opt-lang').value = s.language || '';
+  applyTheme(s.theme);
+  settingsDirty = false;
 }
+
+function paintTempFill() {
+  const el = $('#api-temp');
+  const min = Number(el.min);
+  const max = Number(el.max);
+  const pct = ((Number(el.value) - min) / (max - min)) * 100;
+  el.style.setProperty('--fill', `${pct}%`);
+}
+
+const settingsPage = document.querySelector('[data-page="settings"]');
+settingsPage.addEventListener('input', () => { settingsDirty = true; });
+settingsPage.addEventListener('change', () => { settingsDirty = true; });
 
 $('#api-temp').addEventListener('input', () => {
   $('#temp-val').textContent = $('#api-temp').value;
+  paintTempFill();
 });
 
 async function saveSettings() {
@@ -299,6 +362,7 @@ async function saveSettings() {
     language: $('#opt-lang').value,
   };
   settings = await deskAPI.settings(patch);
+  fillSettings(settings);
   $('#api-status').textContent = t('set.saved');
   $('#api-status').classList.add('ok');
   setTimeout(() => { $('#api-status').textContent = ''; }, 1800);
@@ -509,7 +573,7 @@ async function boot() {
 
   fillSettings(settings);
   $('#style').value = settings.writingStyle || '';
-  $('#opt-lang').value = settings.language || '';
+  paintTempFill();
   buildActions();
   draft.value = localStorage.getItem('fox.draft') || '';
   updateCount();
@@ -542,7 +606,11 @@ async function boot() {
     }
   });
 
-  deskAPI.onSettings((s) => fillSettings(s));
+  deskAPI.onSettings((s) => {
+    settings = { ...settings, ...s };
+    if (settingsDirty) applyTheme(s.theme);
+    else fillSettings(s);
+  });
   deskAPI.onMood((text) => {
     chatStatus.textContent = text;
     setTimeout(() => { chatStatus.textContent = ''; }, 3200);
